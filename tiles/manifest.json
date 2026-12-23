@@ -1,6 +1,6 @@
 {
  "areaId": "fayoum-obelisk",
- "name": "\u0627\u0644\u0641\u064a\u0648\u0645 \u2014 \u0645\u064a\u062f\u0627\u0646 \u0627\u0644\u0645\u0633\u0644\u0629",
+ "name": "الفيوم — ميدان المسلة",
  "bbox": [
   29.295980558715698,
   30.82763671875,
@@ -10,9 +10,9 @@
  "detailZ": 17,
  "coarseZ": 15,
  "spawn": {
-  "lat": 29.3138,
-  "lon": 30.85432,
-  "heading": -139
+  "lat": 29.3149985,
+  "lon": 30.8523672,
+  "heading": -33
  },
  "ttlDays": 14,
  "built": "2026-12-23T07:57:03.987Z",
@@ -346,5 +346,9 @@
  "endpoints": [
   "https://overpass-api.de/api/interpreter",
   "https://overpass.kumi.systems/api/interpreter"
- ]
+ ],
+ "monument": {
+  "lat": 29.315303,
+  "lon": 30.85259
+ }
 }

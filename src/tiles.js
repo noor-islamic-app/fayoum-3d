@@ -125,7 +125,7 @@ export class TileManager {
     this.enqueue(`${this.cz}/${x}/${y}`, (tile) => {
       cell.coarseLoading = false;
       if (!tile) return;
-      const built = buildTile(tile, this.proj, this.mats, { shadows: this.opts.shadows, props: false, trees: true });
+      const built = buildTile(tile, this.proj, this.mats, { shadows: this.opts.shadows, props: false, massing: true, monument: this.manifest.monument });
       cell.coarseGroup = built.group;
       this.areaGroup.add(built.group);
       this.tiles.get(`${this.cz}/${x}/${y}`).group = built.group;
@@ -152,7 +152,7 @@ export class TileManager {
       this.retainTile(k, (tile) => {
         if (!tile || !cell.detailWanted) return;
         if (cell.loaded.has(k)) return;
-        const built = buildTile(tile, this.proj, this.mats, { shadows: this.opts.shadows, props: true, trees: true });
+        const built = buildTile(tile, this.proj, this.mats, { shadows: this.opts.shadows, props: true, monument: this.manifest.monument });
         built.group.userData.tileKey = k;
         cell.detailGroup.add(built.group);
         cell.loaded.add(k);

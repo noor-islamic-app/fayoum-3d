@@ -4,7 +4,7 @@ import { TileManager } from './tiles.js';
 
 const params = new URLSearchParams(location.search);
 const isTouch = matchMedia('(pointer: coarse)').matches;
-const wantShadows = params.get('shadows') === '1' || (params.get('shadows') !== '0' && !isTouch);
+const wantShadows = params.get('shadows') !== '0';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouch, powerPreference: 'high-performance' });
@@ -27,8 +27,8 @@ const sun = new THREE.DirectionalLight(0xffd2a6, 3.1);
 sun.position.copy(sunDir).multiplyScalar(320);
 sun.castShadow = wantShadows;
 if (wantShadows) {
-  sun.shadow.mapSize.set(2048, 2048);
-  const d = 150;
+  sun.shadow.mapSize.set(isTouch ? 1024 : 2048, isTouch ? 1024 : 2048);
+  const d = isTouch ? 110 : 150;
   sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
   sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
   sun.shadow.camera.near = 1; sun.shadow.camera.far = 900;
@@ -43,14 +43,14 @@ scene.add(makeSky(sunDir));
 
 // ---------- state ----------
 const state = {
-  x: 0, z: 0, yaw: 0, pitch: -0.04,
+  x: 0, z: 0, yaw: 0, pitch: 0.07,
   mode: 1, // 0 walk, 1 bike, 2 car
   keys: new Set(),
   joy: { active: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0 },
   look: { active: false, id: null, lx: 0, ly: 0 },
 };
 const SPEEDS = [1.6, 6.5, 15];
-const HEIGHTS = [1.7, 1.55, 1.45];
+const HEIGHTS = [2.1, 2.2, 1.9];
 
 const hud = {
   loading: document.getElementById('loading'),
@@ -91,6 +91,16 @@ async function boot() {
 
   scene.add(makeGround(proj, 9000));
 
+  if (manifest.monument) {
+    const mx = proj.x(manifest.monument.lon), mz = proj.z(manifest.monument.lat);
+    const lamp = new THREE.PointLight(0xffc98f, 34, 42, 2);
+    lamp.position.set(mx, 6.5, mz);
+    scene.add(lamp);
+    const fill = new THREE.PointLight(0xffb877, 14, 26, 2);
+    fill.position.set(mx, 1.2, mz);
+    scene.add(fill);
+  }
+
   tiles = new TileManager({
     base: './', proj, mats, scene,
     opts: { shadows: wantShadows, live: params.get('live') !== '0' },
@@ -110,6 +120,8 @@ function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
+  // portrait phones get a taller, tighter frame; landscape a wider one
+  camera.fov = camera.aspect < 0.85 ? 60 : 62;
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
@@ -173,7 +185,7 @@ document.getElementById('speed').addEventListener('click', () => {
   document.getElementById('speed').textContent = ['مشي', 'عجلة', 'عربية'][state.mode];
 });
 document.getElementById('reset').addEventListener('click', () => {
-  state.x = 0; state.z = 0; state.yaw = 0; state.pitch = -0.04;
+  state.x = 0; state.z = 0; state.yaw = 0; state.pitch = -0.02;
 });
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
